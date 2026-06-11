@@ -72,3 +72,9 @@ export async function deleteSchoolAction(id: string): Promise<void> {
   await schoolService.delete(id);
   revalidatePath("/schools");
 }
+
+export async function generateFormTokenAction(id: string): Promise<void> {
+  await requireRole(["ADMINISTRADOR"]);
+  await schoolService.generateFormToken(id);
+  revalidatePath(`/schools/${id}/edit`);
+}

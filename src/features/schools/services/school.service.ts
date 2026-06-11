@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { prisma } from "@/infrastructure/database/prisma";
 import { schoolRepository, SchoolInput } from "@/infrastructure/repositories/school.repository";
 import { AppError, NotFoundError } from "@/core/errors/app-error";
@@ -66,6 +67,21 @@ export const schoolService = {
       valorNovo: updated,
     });
     return updated;
+  },
+
+  generateFormToken: async (id: string) => {
+    const existing = await schoolRepository.findById(id);
+    if (!existing) throw new NotFoundError("Escola não encontrada");
+
+    const token = randomBytes(16).toString("hex");
+    await schoolRepository.setFormToken(id, token);
+    return token;
+  },
+
+  getByFormToken: async (token: string) => {
+    const school = await schoolRepository.findByFormToken(token);
+    if (!school || !school.ativo) throw new NotFoundError("Formulário não encontrado");
+    return school;
   },
 
   delete: async (id: string) => {

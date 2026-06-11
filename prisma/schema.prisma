@@ -62,6 +62,7 @@ model School {
   diretoriaEnsino String
   tipoPEI         TipoPEI
   ativo           Boolean  @default(true)
+  formToken       String?  @unique
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

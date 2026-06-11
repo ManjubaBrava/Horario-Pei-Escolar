@@ -18,6 +18,12 @@ export const schoolRepository = {
   findByCodigo: (codigo: string) =>
     prisma.school.findUnique({ where: { codigo } }),
 
+  findByFormToken: (formToken: string) =>
+    prisma.school.findUnique({ where: { formToken } }),
+
+  setFormToken: (id: string, formToken: string) =>
+    prisma.school.update({ where: { id }, data: { formToken } }),
+
   create: (data: SchoolInput) => prisma.school.create({ data }),
 
   update: (id: string, data: SchoolInput) =>
