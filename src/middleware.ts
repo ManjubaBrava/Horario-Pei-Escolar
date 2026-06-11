@@ -4,7 +4,9 @@ import { auth } from "@/infrastructure/auth/auth.edge";
 const PUBLIC_ROUTES = ["/login"];
 
 export default auth((req) => {
-  const isPublicRoute = PUBLIC_ROUTES.includes(req.nextUrl.pathname);
+  const isPublicRoute =
+    PUBLIC_ROUTES.includes(req.nextUrl.pathname) ||
+    req.nextUrl.pathname.startsWith("/form/");
   const isLoggedIn = !!req.auth;
 
   if (!isLoggedIn && !isPublicRoute) {
@@ -13,7 +15,7 @@ export default auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLoggedIn && isPublicRoute) {
+  if (isLoggedIn && PUBLIC_ROUTES.includes(req.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/dashboard", req.nextUrl.origin));
   }
 
