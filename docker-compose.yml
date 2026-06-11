@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pei-scheduler-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pei
+      POSTGRES_PASSWORD: pei
+      POSTGRES_DB: pei_scheduler
+    ports:
+      - "5432:5432"
+    volumes:
+      - pei_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pei"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: pei-scheduler-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://pei:pei@db:5432/pei_scheduler
+      AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me}
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pei_db_data:

@@ -1,0 +1,317 @@
+// Prisma schema - PEI Scheduler Pro
+// docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum TipoPEI {
+  PEI_7H
+  PEI_9H
+}
+
+enum PerfilUsuario {
+  ADMINISTRADOR
+  DIRETOR
+  COORDENADOR
+  PROFESSOR
+  VISUALIZADOR
+}
+
+enum Turno {
+  MANHA
+  TARDE
+  INTEGRAL
+  NOITE
+}
+
+enum TipoSala {
+  REGULAR
+  LABORATORIO
+  QUADRA
+  SALA_MAKER
+  BIBLIOTECA
+}
+
+enum DiaSemana {
+  SEGUNDA
+  TERCA
+  QUARTA
+  QUINTA
+  SEXTA
+}
+
+// ============================================================
+// MULTI-TENANT CORE
+// ============================================================
+
+model School {
+  id              String   @id @default(cuid())
+  nome            String
+  codigo          String   @unique
+  municipio       String
+  diretoriaEnsino String
+  tipoPEI         TipoPEI
+  ativo           Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  users      User[]
+  teachers   Teacher[]
+  subjects   Subject[]
+  classes    Class[]
+  rooms      Room[]
+  curricula  Curriculum[]
+  schedules  Schedule[]
+  auditLogs  AuditLog[]
+
+  @@map("schools")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String?
+  emailVerified DateTime?
+  image         String?
+  perfil        PerfilUsuario  @default(VISUALIZADOR)
+  ativo         Boolean        @default(true)
+  schoolId      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  school    School?    @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  teacher   Teacher?
+  auditLogs AuditLog[]
+
+  @@index([schoolId])
+  @@map("users")
+}
+
+// ============================================================
+// SCHOOL DOMAIN
+// ============================================================
+
+model Teacher {
+  id                  String   @id @default(cuid())
+  nome                String
+  matricula           String
+  email               String?
+  telefone            String?
+  cargaHorariaMaxima  Int
+  ativo               Boolean  @default(true)
+  schoolId            String
+  userId              String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  school        School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  user          User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  availability  TeacherAvailability[]
+  lessons       Lesson[]
+  subjects      TeacherSubject[]
+
+  @@unique([schoolId, matricula])
+  @@index([schoolId])
+  @@map("teachers")
+}
+
+model TeacherSubject {
+  id        String @id @default(cuid())
+  teacherId String
+  subjectId String
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId])
+  @@index([teacherId])
+  @@index([subjectId])
+  @@map("teacher_subjects")
+}
+
+model TeacherAvailability {
+  id        String    @id @default(cuid())
+  teacherId String
+  diaSemana DiaSemana
+  periodo   Int
+  available Boolean   @default(true)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, diaSemana, periodo])
+  @@index([teacherId])
+  @@map("teacher_availabilities")
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  nome      String
+  sigla     String
+  cor       String   @default("#3b82f6")
+  ativo     Boolean  @default(true)
+  schoolId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school            School             @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  curriculumEntries CurriculumEntry[]
+  lessons           Lesson[]
+  teachers          TeacherSubject[]
+
+  @@unique([schoolId, sigla])
+  @@index([schoolId])
+  @@map("subjects")
+}
+
+model Class {
+  id                String   @id @default(cuid())
+  nome              String
+  serie             String
+  etapa             String
+  turno             Turno
+  quantidadeAlunos  Int
+  observacoes       String?
+  schoolId          String
+  curriculumId      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  curriculum Curriculum? @relation(fields: [curriculumId], references: [id], onDelete: SetNull)
+  lessons    Lesson[]
+
+  @@unique([schoolId, nome])
+  @@index([schoolId])
+  @@map("classes")
+}
+
+model Room {
+  id          String    @id @default(cuid())
+  nome        String
+  tipo        TipoSala
+  capacidade  Int
+  schoolId    String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([schoolId, nome])
+  @@index([schoolId])
+  @@map("rooms")
+}
+
+// ============================================================
+// CURRICULUM (MATRIZ CURRICULAR)
+// ============================================================
+
+model Curriculum {
+  id        String   @id @default(cuid())
+  nome      String
+  serie     String
+  schoolId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school  School            @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  entries CurriculumEntry[]
+  classes Class[]
+
+  @@unique([schoolId, serie])
+  @@index([schoolId])
+  @@map("curricula")
+}
+
+model CurriculumEntry {
+  id              String @id @default(cuid())
+  curriculumId    String
+  subjectId       String
+  aulasPorSemana  Int
+
+  curriculum Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Cascade)
+  subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([curriculumId, subjectId])
+  @@index([curriculumId])
+  @@map("curriculum_entries")
+}
+
+// ============================================================
+// SCHEDULING
+// ============================================================
+
+model Schedule {
+  id        String   @id @default(cuid())
+  nome      String
+  schoolId  String
+  score     Int      @default(0)
+  ativo     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school  School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([schoolId])
+  @@map("schedules")
+}
+
+model Lesson {
+  id          String    @id @default(cuid())
+  scheduleId  String
+  classId     String
+  subjectId   String
+  teacherId   String
+  roomId      String?
+  diaSemana   DiaSemana
+  periodo     Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  class    Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject  Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher  Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  room     Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@unique([scheduleId, classId, diaSemana, periodo])
+  @@unique([scheduleId, teacherId, diaSemana, periodo])
+  @@unique([scheduleId, roomId, diaSemana, periodo])
+  @@index([scheduleId])
+  @@map("lessons")
+}
+
+// ============================================================
+// AUDIT
+// ============================================================
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String
+  schoolId     String
+  acao         String
+  entidade     String
+  entidadeId   String
+  valorAnterior Json?
+  valorNovo    Json?
+  createdAt    DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+  @@index([userId])
+  @@map("audit_logs")
+}
