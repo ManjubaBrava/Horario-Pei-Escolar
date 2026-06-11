@@ -17,7 +17,7 @@ export default function LoginPage() {
             P
           </div>
           <h1 className="mt-4 font-serif text-2xl font-semibold tracking-wide text-sidebar-foreground">
-            PEI Scheduler Pro
+            Gerador de Horários PEI
           </h1>
           <p className="text-[11px] uppercase tracking-[0.3em] text-sidebar-primary/80">
             Gestão de horários escolares

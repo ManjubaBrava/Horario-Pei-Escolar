@@ -19,12 +19,12 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "PEI Scheduler Pro",
+  title: "Gerador de Horários PEI",
   description: "Geração automática de horários escolares para o programa PEI",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "PEI Scheduler",
+    title: "Horários PEI",
   },
 };
 

@@ -51,10 +51,10 @@ export default async function DashboardLayout({
               </div>
               <div>
                 <p className="font-serif text-lg font-semibold tracking-wide leading-tight">
-                  PEI Scheduler
+                  Horários PEI
                 </p>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-sidebar-primary/80">
-                  Pro
+                  Gerador
                 </p>
               </div>
             </div>
