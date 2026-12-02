@@ -5,7 +5,7 @@ import type { Class, Lesson, Room, Subject, Teacher } from "@/generated/prisma/c
 type LessonWithRelations = Lesson & {
   class: Class;
   subject: Subject;
-  teacher: Teacher;
+  teacher: Teacher | null;
   room: Room | null;
 };
 
@@ -51,12 +51,16 @@ export function ScheduleGrid({
                           (l) => l.diaSemana === dia && l.periodo === periodo,
                         );
                         return (
-                          <td key={dia} className="border p-2 text-center">
+                          <td
+                            key={dia}
+                            className="border p-2 text-center"
+                            style={lesson ? { backgroundColor: lesson.subject.cor, color: "white" } : undefined}
+                          >
                             {lesson ? (
                               <div>
                                 <div className="font-medium">{lesson.subject.sigla}</div>
-                                <div className="text-xs text-muted-foreground">
-                                  {lesson.teacher.nome}
+                                <div className="text-xs opacity-90">
+                                  {lesson.teacher?.nome ?? ""}
                                 </div>
                               </div>
                             ) : (

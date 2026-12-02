@@ -15,8 +15,8 @@ export const curriculumService = {
   },
 
   create: async (data: CurriculumInput, userId: string) => {
-    const existing = await curriculumRepository.findBySerie(data.schoolId, data.serie);
-    if (existing) throw new AppError("Já existe uma matriz curricular para esta série");
+    const existing = await curriculumRepository.findByNome(data.schoolId, data.nome);
+    if (existing) throw new AppError("Já existe uma matriz curricular com este nome");
 
     const curriculum = await curriculumRepository.create(data);
     await registrarAuditoria({
@@ -34,12 +34,9 @@ export const curriculumService = {
     const existing = await curriculumRepository.findById(id);
     if (!existing) throw new NotFoundError("Matriz curricular não encontrada");
 
-    if (data.serie !== existing.serie) {
-      const serieEmUso = await curriculumRepository.findBySerie(
-        data.schoolId,
-        data.serie,
-      );
-      if (serieEmUso) throw new AppError("Já existe uma matriz curricular para esta série");
+    if (data.nome !== existing.nome) {
+      const nomeEmUso = await curriculumRepository.findByNome(data.schoolId, data.nome);
+      if (nomeEmUso) throw new AppError("Já existe uma matriz curricular com este nome");
     }
 
     const updated = await curriculumRepository.update(id, data);

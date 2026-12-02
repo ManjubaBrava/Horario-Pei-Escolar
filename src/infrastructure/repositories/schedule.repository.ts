@@ -51,12 +51,14 @@ export const scheduleRepository = {
   findConflictingLesson: (
     scheduleId: string,
     field: "teacherId" | "roomId",
-    value: string,
+    value: string | null,
     diaSemana: GeneratedLesson["diaSemana"],
     periodo: number,
     excludeLessonId: string,
   ) =>
-    prisma.lesson.findFirst({
+    value === null
+      ? Promise.resolve(null)
+      : prisma.lesson.findFirst({
       where: {
         scheduleId,
         [field]: value,

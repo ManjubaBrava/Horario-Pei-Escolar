@@ -35,6 +35,7 @@ export const scheduleService = {
               curriculum?.entries.map((e) => ({
                 subjectId: e.subjectId,
                 aulasPorSemana: e.aulasPorSemana,
+                aulasSeguidas: e.aulasSeguidas,
               })) ?? [],
           };
         }),
@@ -61,17 +62,22 @@ export const scheduleService = {
         }),
     );
 
-    if (ativeTeachers.length === 0) {
-      throw new AppError("Nenhum professor ativo cadastrado");
-    }
+    // Sem professores cadastrados, a grade é montada só com as disciplinas
+    // (a atribuição de professores pode ser feita depois).
 
     const rooms = await prisma.room.findMany({ where: { schoolId } });
+    const fixedSlots = await prisma.fixedSlot.findMany({ where: { schoolId } });
 
     const result = generateSchedule({
       tipoPEI: school.tipoPEI,
       classes: classesComCurriculo,
       teachers: ativeTeachers,
       rooms: rooms.map((r) => ({ id: r.id })),
+      fixedSlots: fixedSlots.map((f) => ({
+        subjectId: f.subjectId,
+        diaSemana: f.diaSemana,
+        periodo: f.periodo,
+      })),
     });
 
     const schedule = await scheduleRepository.create({

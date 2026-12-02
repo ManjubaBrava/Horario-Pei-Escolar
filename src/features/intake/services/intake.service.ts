@@ -22,7 +22,7 @@ export const intakeService = {
       const series = [...new Set(data.turmas.map((t) => t.serie))];
       for (const serie of series) {
         const curriculum = await tx.curriculum.upsert({
-          where: { schoolId_serie: { schoolId, serie } },
+          where: { schoolId_nome: { schoolId, nome: `Matriz ${serie}` } },
           update: {},
           create: { schoolId, serie, nome: `Matriz ${serie}` },
         });

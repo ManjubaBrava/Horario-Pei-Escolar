@@ -85,7 +85,7 @@ async function main() {
   );
 
   const curriculum = await prisma.curriculum.upsert({
-    where: { schoolId_serie: { schoolId: school.id, serie: "9º Ano" } },
+    where: { schoolId_nome: { schoolId: school.id, nome: "Matriz 9º Ano" } },
     update: {},
     create: { nome: "Matriz 9º Ano", serie: "9º Ano", schoolId: school.id },
   });

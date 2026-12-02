@@ -26,6 +26,7 @@ export default async function DashboardLayout({
       { href: `/subjects?schoolId=${school.id}`, label: "Disciplinas" },
       { href: `/rooms?schoolId=${school.id}`, label: "Salas" },
       { href: `/curricula?schoolId=${school.id}`, label: "Matriz Curricular" },
+      { href: `/fixed-slots?schoolId=${school.id}`, label: "Horários Fixos" },
     );
   }
 

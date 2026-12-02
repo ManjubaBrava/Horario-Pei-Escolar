@@ -42,6 +42,9 @@ export function CurriculumForm({
   const aulasFor = (subjectId: string) =>
     curriculum?.entries.find((e) => e.subjectId === subjectId)?.aulasPorSemana ?? 0;
 
+  const dobraFor = (subjectId: string) =>
+    (curriculum?.entries.find((e) => e.subjectId === subjectId)?.aulasSeguidas ?? 1) > 1;
+
   const totalAulas = subjects.reduce((sum, s) => sum + aulasFor(s.id), 0);
 
   return (
@@ -86,6 +89,9 @@ export function CurriculumForm({
               <TableRow>
                 <TableHead>Disciplina</TableHead>
                 <TableHead className="w-32">Aulas/semana</TableHead>
+                <TableHead className="w-32" title="Aulas em pares seguidos (2 aulas)">
+                  Dobradinha
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -102,6 +108,15 @@ export function CurriculumForm({
                       name={`aulas-${subject.id}`}
                       defaultValue={aulasFor(subject.id)}
                       className="w-24"
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <input
+                      type="checkbox"
+                      name={`dobra-${subject.id}`}
+                      defaultChecked={dobraFor(subject.id)}
+                      aria-label={`Dobradinha em ${subject.nome}`}
+                      className="h-4 w-4 accent-primary"
                     />
                   </TableCell>
                 </TableRow>

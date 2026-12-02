@@ -1,0 +1,1127 @@
+{
+ "1A": {
+  "area": "",
+  "total": 45,
+  "disciplinas": {
+   "ARTE": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "BIO": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIN": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "EDFIS": {
+    "aulas": 2,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "FILO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "GEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "RAMON"
+    ]
+   },
+   "OE": {
+    "aulas": 2,
+    "prof": [
+     "PAMELA",
+     "REGIS"
+    ]
+   },
+   "PEX": {
+    "aulas": 1,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "CARLA"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "QUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "CARLA"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "1B": {
+  "area": "",
+  "total": 45,
+  "disciplinas": {
+   "ARTE": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "BIO": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIN": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "EDFIS": {
+    "aulas": 2,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "FILO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "GEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "RAMON"
+    ]
+   },
+   "OE": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE",
+     "JAINE"
+    ]
+   },
+   "PEX": {
+    "aulas": 1,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "CARLA"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "QUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "CARLA"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "1C": {
+  "area": "",
+  "total": 45,
+  "disciplinas": {
+   "ARTE": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "BIO": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIN": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "EDFIS": {
+    "aulas": 2,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "FILO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "GEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "RAMON"
+    ]
+   },
+   "OE": {
+    "aulas": 2,
+    "prof": [
+     "CARLA",
+     "RAMON"
+    ]
+   },
+   "PEX": {
+    "aulas": 1,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "CARLA"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "QUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "CARLA"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "2A": {
+  "area": "Humanas",
+  "total": 45,
+  "disciplinas": {
+   "ARTE": {
+    "aulas": 1,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "BIO": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIN": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "EDFIS": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "GEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "LID": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "ANDRE"
+    ]
+   },
+   "OE": {
+    "aulas": 2,
+    "prof": [
+     "PAMELA",
+     "REGIS"
+    ]
+   },
+   "PEX": {
+    "aulas": 1,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "PAMELA"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "QUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "ANDRE"
+    ]
+   },
+   "SOCIO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "2B": {
+  "area": "Humanas",
+  "total": 45,
+  "disciplinas": {
+   "ARTE": {
+    "aulas": 1,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "BIO": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIN": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "EDFIS": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "GEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "LID": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "ANDRE"
+    ]
+   },
+   "OE": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE",
+     "JAINE"
+    ]
+   },
+   "PEX": {
+    "aulas": 1,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "PAMELA"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "QUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "PAMELA"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "ANDRE"
+    ]
+   },
+   "SOCIO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "2C": {
+  "area": "Exatas",
+  "total": 45,
+  "disciplinas": {
+   "BIO": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIN": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "EDFIS": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "EMPREEND": {
+    "aulas": 1,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "FELLYPE"
+    ]
+   },
+   "GEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "ANDRE"
+    ]
+   },
+   "OE": {
+    "aulas": 2,
+    "prof": [
+     "CARLA",
+     "RAMON"
+    ]
+   },
+   "PEX": {
+    "aulas": 1,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "PAMELA"
+    ]
+   },
+   "PROG": {
+    "aulas": 2,
+    "prof": [
+     "JULIANA"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "QUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "PAMELA"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "ANDRE"
+    ]
+   },
+   "SOCIO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "3A": {
+  "area": "Humanas",
+  "total": 45,
+  "disciplinas": {
+   "APGEO": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "APSO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "ATUAL": {
+    "aulas": 2,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIS": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "FILO": {
+    "aulas": 2,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "RAMON"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "REGIS"
+    ]
+   },
+   "OE": {
+    "aulas": 6,
+    "prof": [
+     "PAMELA",
+     "REGIS"
+    ]
+   },
+   "PEX": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "REGIS"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "3B": {
+  "area": "Exatas",
+  "total": 45,
+  "disciplinas": {
+   "APQUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "APRBIO": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIS": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "EMPREEND": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "RAMON"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "REGIS"
+    ]
+   },
+   "OE": {
+    "aulas": 6,
+    "prof": [
+     "ANDRE",
+     "JAINE"
+    ]
+   },
+   "PEX": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "PROG": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "MARCIA"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "REGIS"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ },
+ "3C": {
+  "area": "Exatas",
+  "total": 45,
+  "disciplinas": {
+   "APQUI": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "APRBIO": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "CLU": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EDFIS": {
+    "aulas": 1,
+    "prof": [
+     "DOUGLAS"
+    ]
+   },
+   "ELE": {
+    "aulas": 2,
+    "prof": []
+   },
+   "EMA": {
+    "aulas": 2,
+    "prof": [
+     "VANESSA"
+    ]
+   },
+   "EMPREEND": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "FIS": {
+    "aulas": 2,
+    "prof": [
+     "RAMON"
+    ]
+   },
+   "HIST": {
+    "aulas": 2,
+    "prof": [
+     "MEIRE"
+    ]
+   },
+   "ING": {
+    "aulas": 2,
+    "prof": [
+     "JAINE"
+    ]
+   },
+   "MAT": {
+    "aulas": 4,
+    "prof": [
+     "REGIS"
+    ]
+   },
+   "OE": {
+    "aulas": 6,
+    "prof": [
+     "CARLA",
+     "RAMON"
+    ]
+   },
+   "PEX": {
+    "aulas": 2,
+    "prof": [
+     "NICEIA"
+    ]
+   },
+   "PORT": {
+    "aulas": 4,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "PROG": {
+    "aulas": 2,
+    "prof": [
+     "FER"
+    ]
+   },
+   "PV": {
+    "aulas": 1,
+    "prof": [
+     "CLAUDIO"
+    ]
+   },
+   "RED": {
+    "aulas": 2,
+    "prof": [
+     "ANDERSON"
+    ]
+   },
+   "ROB": {
+    "aulas": 2,
+    "prof": [
+     "REGIS"
+    ]
+   },
+   "TUT": {
+    "aulas": 3,
+    "prof": []
+   }
+  }
+ }
+}

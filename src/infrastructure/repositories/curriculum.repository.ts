@@ -3,6 +3,8 @@ import { prisma } from "@/infrastructure/database/prisma";
 export type CurriculumEntryInput = {
   subjectId: string;
   aulasPorSemana: number;
+  /** 1 = avulsas, 2 = dobradinha */
+  aulasSeguidas?: number;
 };
 
 export type CurriculumInput = {
@@ -26,8 +28,8 @@ export const curriculumRepository = {
       include: { entries: { include: { subject: true } } },
     }),
 
-  findBySerie: (schoolId: string, serie: string) =>
-    prisma.curriculum.findUnique({ where: { schoolId_serie: { schoolId, serie } } }),
+  findByNome: (schoolId: string, nome: string) =>
+    prisma.curriculum.findUnique({ where: { schoolId_nome: { schoolId, nome } } }),
 
   create: (data: CurriculumInput) =>
     prisma.curriculum.create({

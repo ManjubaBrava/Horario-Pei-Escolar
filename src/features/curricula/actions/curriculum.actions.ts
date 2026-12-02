@@ -14,6 +14,7 @@ export type CurriculumFormState = {
 };
 
 const ENTRY_PREFIX = "aulas-";
+const DOBRA_PREFIX = "dobra-";
 
 async function parseFormData(formData: FormData, schoolId: string) {
   const subjects = await subjectService.listBySchool(schoolId);
@@ -22,6 +23,7 @@ async function parseFormData(formData: FormData, schoolId: string) {
     .map((subject) => ({
       subjectId: subject.id,
       aulasPorSemana: Number(formData.get(`${ENTRY_PREFIX}${subject.id}`) ?? 0),
+      aulasSeguidas: formData.get(`${DOBRA_PREFIX}${subject.id}`) === "on" ? 2 : 1,
     }))
     .filter((entry) => entry.aulasPorSemana > 0);
 

@@ -17,7 +17,7 @@ import { moveLessonAction } from "../actions/schedule.actions";
 type LessonWithRelations = Lesson & {
   class: Class;
   subject: Subject;
-  teacher: Teacher;
+  teacher: Teacher | null;
   room: Room | null;
 };
 
@@ -36,11 +36,14 @@ function LessonChip({ lesson }: { lesson: LessonWithRelations }) {
           ? `translate(${transform.x}px, ${transform.y}px)`
           : undefined,
         opacity: isDragging ? 0.4 : 1,
+        backgroundColor: lesson.subject.cor,
+        color: "white",
       }}
-      className="cursor-grab active:cursor-grabbing rounded bg-primary/10 p-1 text-center select-none"
+      title={lesson.subject.nome}
+      className="cursor-grab active:cursor-grabbing rounded p-1 text-center select-none"
     >
-      <div className="font-medium">{lesson.subject.sigla}</div>
-      <div className="text-xs text-muted-foreground truncate">{lesson.teacher.nome}</div>
+      <div className="font-semibold">{lesson.subject.sigla}</div>
+      {lesson.teacher && <div className="text-xs opacity-90 truncate">{lesson.teacher.nome}</div>}
     </div>
   );
 }

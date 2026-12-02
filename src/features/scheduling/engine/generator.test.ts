@@ -161,4 +161,114 @@ describe("generateSchedule", () => {
     expect(result.placedSlots).toBe(1);
     expect(result.lessons[0].teacherId).toBe("teacher-math");
   });
+
+  it("reserva os horários fixos para todas as turmas", () => {
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H",
+      classes: [
+        { id: "c1", curriculumEntries: [{ subjectId: "mat", aulasPorSemana: 4, aulasSeguidas: 2 }] },
+        { id: "c2", curriculumEntries: [{ subjectId: "mat", aulasPorSemana: 4, aulasSeguidas: 2 }] },
+      ],
+      teachers: [],
+      rooms: [],
+      fixedSlots: [
+        { subjectId: "tut", diaSemana: "SEGUNDA", periodo: 6 },
+        { subjectId: "ele", diaSemana: "SEXTA", periodo: 8 },
+      ],
+      seed: 1,
+    });
+    for (const c of ["c1", "c2"]) {
+      expect(result.lessons).toContainEqual(
+        expect.objectContaining({ classId: c, subjectId: "tut", diaSemana: "SEGUNDA", periodo: 6 }),
+      );
+      expect(result.lessons).toContainEqual(
+        expect.objectContaining({ classId: c, subjectId: "ele", diaSemana: "SEXTA", periodo: 8 }),
+      );
+    }
+    expect(result.score).toBe(100);
+  });
+
+  it("aloca sem professor quando nenhum professor leciona a disciplina", () => {
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H",
+      classes: [{ id: "c1", curriculumEntries: [{ subjectId: "geo", aulasPorSemana: 2 }] }],
+      teachers: [],
+      rooms: [],
+      seed: 1,
+    });
+    expect(result.placedSlots).toBe(2);
+    expect(result.lessons.every((l) => l.teacherId === null)).toBe(true);
+  });
+
+  it("monta dobradinhas em aulas seguidas, sem atravessar o almoço", () => {
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H",
+      classes: [{ id: "c1", curriculumEntries: [{ subjectId: "mat", aulasPorSemana: 4, aulasSeguidas: 2 }] }],
+      teachers: [],
+      rooms: [],
+      seed: 7,
+    });
+    const porDia = new Map<string, number[]>();
+    for (const l of result.lessons) {
+      porDia.set(l.diaSemana, [...(porDia.get(l.diaSemana) ?? []), l.periodo]);
+    }
+    expect(porDia.size).toBe(2); // duas dobradinhas em dias diferentes
+    for (const ps of porDia.values()) {
+      ps.sort((a, b) => a - b);
+      expect(ps).toHaveLength(2);
+      expect(ps[1] - ps[0]).toBe(1);
+      expect(ps[0]).not.toBe(5); // 5ª→6ª atravessaria o almoço
+    }
+  });
+
+  it("mantém o mesmo professor para a mesma disciplina na turma", () => {
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H",
+      classes: [{ id: "c1", curriculumEntries: [{ subjectId: "mat", aulasPorSemana: 4, aulasSeguidas: 2 }] }],
+      teachers: [
+        { id: "t1", cargaHorariaMaxima: 40, availability: [], subjectIds: ["mat"] },
+        { id: "t2", cargaHorariaMaxima: 40, availability: [], subjectIds: ["mat"] },
+      ],
+      rooms: [],
+      seed: 3,
+    });
+    expect(new Set(result.lessons.map((l) => l.teacherId)).size).toBe(1);
+  });
+
+  it("fecha 100% a grade real da EE Irene Caporali (9 turmas, sem professores)", () => {
+    const m1: Record<string, [number, number]> = {
+      PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], GEO: [2, 2],
+      BIO: [2, 2], QUI: [2, 2], FIS: [2, 2], FILO: [2, 2], ARTE: [2, 2], EDFIS: [2, 2],
+      EMA: [2, 2], ROB: [2, 2], EDFIN: [2, 2], PEX: [1, 1], OE: [2, 1], PV: [1, 1],
+    };
+    const m3e: Record<string, [number, number]> = {
+      PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], FIS: [2, 2],
+      EDFIS: [1, 1], EMA: [2, 2], ROB: [2, 2], PEX: [2, 2], OE: [6, 2], PV: [1, 1],
+      APRBIO: [2, 2], APQUI: [2, 2], PROG: [2, 2], EMPREEND: [2, 2],
+    };
+    const entries = (m: Record<string, [number, number]>) =>
+      Object.entries(m).map(([subjectId, [aulasPorSemana, aulasSeguidas]]) => ({
+        subjectId, aulasPorSemana, aulasSeguidas,
+      }));
+    const fixed = [
+      ...(["SEGUNDA", "QUARTA", "QUINTA"] as const).map((d) => ({ subjectId: "TUT", diaSemana: d, periodo: 6 })),
+      { subjectId: "CLU", diaSemana: "TERCA" as const, periodo: 4 },
+      { subjectId: "CLU", diaSemana: "TERCA" as const, periodo: 5 },
+      { subjectId: "ELE", diaSemana: "SEXTA" as const, periodo: 8 },
+      { subjectId: "ELE", diaSemana: "SEXTA" as const, periodo: 9 },
+    ];
+    const classes = [
+      ...["1A", "1B", "1C", "2A", "2B", "2C"].map((id) => ({ id, curriculumEntries: entries(m1) })),
+      ...["3A", "3B", "3C"].map((id) => ({ id, curriculumEntries: entries(m3e) })),
+    ];
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H", classes, teachers: [], rooms: [], fixedSlots: fixed, seed: 42,
+    });
+    expect(result.totalSlots).toBe(9 * 38);
+    expect(result.score).toBe(100);
+    expect(result.lessons).toHaveLength(9 * 45);
+    // Com os fixos, cabem no máximo 15 dobradinhas por turma/semana:
+    // 1ª/2ª pedem 17 (mín. 2 quebras cada) e a 3ª pede 18 (mín. 3) → 6×2 + 3×3 = 21
+    expect(result.quebras).toBe(21);
+  });
 });

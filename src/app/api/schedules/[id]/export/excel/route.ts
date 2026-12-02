@@ -34,7 +34,7 @@ export async function GET(
         const lesson = schedule.lessons.find(
           (l) => l.classId === klass.id && l.diaSemana === dia && l.periodo === periodo,
         );
-        row.push(lesson ? `${lesson.subject.sigla} - ${lesson.teacher.nome}` : "");
+        row.push(lesson ? (lesson.teacher ? `${lesson.subject.sigla} - ${lesson.teacher.nome}` : lesson.subject.sigla) : "");
       }
       sheet.addRow(row);
     }

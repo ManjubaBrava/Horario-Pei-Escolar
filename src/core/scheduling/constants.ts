@@ -22,6 +22,15 @@ export const PERIODOS_POR_TIPO_PEI: Record<TipoPEI, number> = {
   PEI_9H: 9,
 };
 
+/**
+ * Aulas após as quais há pausa longa (almoço): uma dobradinha não pode
+ * começar nessa aula e terminar na seguinte. Ex.: PEI 9h → almoço após a 5ª.
+ */
+export const PAUSAS_SEM_DOBRADINHA: Record<TipoPEI, number[]> = {
+  PEI_7H: [5],
+  PEI_9H: [5],
+};
+
 export function getPeriodos(tipoPEI: TipoPEI): number[] {
   const total = PERIODOS_POR_TIPO_PEI[tipoPEI];
   return Array.from({ length: total }, (_, i) => i + 1);

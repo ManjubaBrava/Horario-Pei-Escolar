@@ -5,7 +5,7 @@ import type { Class, Lesson, Room, Subject, Teacher } from "@/generated/prisma/c
 type LessonWithRelations = Lesson & {
   class: Class;
   subject: Subject;
-  teacher: Teacher;
+  teacher: Teacher | null;
   room: Room | null;
 };
 

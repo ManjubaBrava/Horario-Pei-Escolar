@@ -73,6 +73,7 @@ model School {
   rooms      Room[]
   curricula  Curriculum[]
   schedules  Schedule[]
+  fixedSlots FixedSlot[]
   auditLogs  AuditLog[]
 
   @@map("schools")
@@ -169,6 +170,7 @@ model Subject {
   curriculumEntries CurriculumEntry[]
   lessons           Lesson[]
   teachers          TeacherSubject[]
+  fixedSlots        FixedSlot[]
 
   @@unique([schoolId, sigla])
   @@index([schoolId])
@@ -230,7 +232,7 @@ model Curriculum {
   entries CurriculumEntry[]
   classes Class[]
 
-  @@unique([schoolId, serie])
+  @@unique([schoolId, nome])
   @@index([schoolId])
   @@map("curricula")
 }
@@ -240,6 +242,8 @@ model CurriculumEntry {
   curriculumId    String
   subjectId       String
   aulasPorSemana  Int
+  /// Tamanho preferido do bloco: 1 = aulas avulsas, 2 = dobradinha
+  aulasSeguidas   Int @default(1)
 
   curriculum Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Cascade)
   subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
@@ -274,7 +278,7 @@ model Lesson {
   scheduleId  String
   classId     String
   subjectId   String
-  teacherId   String
+  teacherId   String?
   roomId      String?
   diaSemana   DiaSemana
   periodo     Int
@@ -284,7 +288,7 @@ model Lesson {
   schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
   class    Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
   subject  Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  teacher  Teacher  @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher  Teacher? @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   room     Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
 
   @@unique([scheduleId, classId, diaSemana, periodo])
@@ -292,6 +296,23 @@ model Lesson {
   @@unique([scheduleId, roomId, diaSemana, periodo])
   @@index([scheduleId])
   @@map("lessons")
+}
+
+/// Horário reservado para todas as turmas (ex.: Tutoria, Clubes, Eletiva)
+model FixedSlot {
+  id        String    @id @default(cuid())
+  schoolId  String
+  subjectId String
+  diaSemana DiaSemana
+  periodo   Int
+  createdAt DateTime  @default(now())
+
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([schoolId, diaSemana, periodo])
+  @@index([schoolId])
+  @@map("fixed_slots")
 }
 
 // ============================================================

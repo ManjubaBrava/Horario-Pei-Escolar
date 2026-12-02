@@ -9,7 +9,7 @@ import type { Class, Lesson, Room, Subject, Teacher } from "@/generated/prisma/c
 type LessonWithRelations = Lesson & {
   class: Class;
   subject: Subject;
-  teacher: Teacher;
+  teacher: Teacher | null;
   room: Room | null;
 };
 
@@ -52,7 +52,7 @@ export function ExportButtons({
             const lesson = lessons.find(
               (l) => l.classId === klass.id && l.diaSemana === dia && l.periodo === periodo,
             );
-            row.push(lesson ? `${lesson.subject.sigla}\n${lesson.teacher.nome}` : "");
+            row.push(lesson ? `${lesson.subject.sigla}\n${lesson.teacher?.nome ?? ""}` : "");
           }
           return row;
         });
