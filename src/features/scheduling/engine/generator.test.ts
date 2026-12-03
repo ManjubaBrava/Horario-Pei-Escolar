@@ -271,4 +271,93 @@ describe("generateSchedule", () => {
     // 1ª/2ª pedem 17 (mín. 2 quebras cada) e a 3ª pede 18 (mín. 3) → 6×2 + 3×3 = 21
     expect(result.quebras).toBe(21);
   });
+
+  it("coloca as disciplinas com preferência de manhã na grade real", () => {
+    const m1: Record<string, [number, number]> = {
+      PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], GEO: [2, 2],
+      BIO: [2, 2], QUI: [2, 2], FIS: [2, 2], FILO: [2, 2], ARTE: [2, 2], EDFIS: [2, 2],
+      EMA: [2, 2], ROB: [2, 2], EDFIN: [2, 2], PEX: [1, 1], OE: [2, 1], PV: [1, 1],
+    };
+    const curriculumEntries = Object.entries(m1).map(([subjectId, [aulasPorSemana, aulasSeguidas]]) => ({
+      subjectId, aulasPorSemana, aulasSeguidas,
+    }));
+    const fixed = [
+      ...(["SEGUNDA", "QUARTA", "QUINTA"] as const).map((d) => ({ subjectId: "TUT", diaSemana: d, periodo: 6 })),
+      { subjectId: "CLU", diaSemana: "TERCA" as const, periodo: 4 },
+      { subjectId: "CLU", diaSemana: "TERCA" as const, periodo: 5 },
+      { subjectId: "ELE", diaSemana: "SEXTA" as const, periodo: 8 },
+      { subjectId: "ELE", diaSemana: "SEXTA" as const, periodo: 9 },
+    ];
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H",
+      classes: ["1A", "1B", "1C"].map((id) => ({ id, curriculumEntries })),
+      teachers: [],
+      rooms: [],
+      fixedSlots: fixed,
+      subjectPreferences: { MAT: "MANHA", FIS: "MANHA", QUI: "MANHA" },
+      seed: 5,
+      tentativas: 50,
+    });
+    expect(result.score).toBe(100);
+    expect(result.foraPreferencia).toBe(0);
+    const exatas = result.lessons.filter((l) => ["MAT", "FIS", "QUI"].includes(l.subjectId));
+    expect(exatas).toHaveLength(3 * 8);
+    expect(exatas.every((l) => l.periodo <= 5)).toBe(true);
+  });
+
+  it("coloca a OE no mesmo horário em todas as turmas da mesma série", () => {
+    const m12: Record<string, [number, number]> = {
+      PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], GEO: [2, 2],
+      BIO: [2, 2], QUI: [2, 2], FIS: [2, 2], FILO: [2, 2], ARTE: [2, 2], EDFIS: [2, 2],
+      EMA: [2, 2], ROB: [2, 2], EDFIN: [2, 2], PEX: [1, 1], OELP: [1, 1], OEMAT: [1, 1], PV: [1, 1],
+    };
+    const m3: Record<string, [number, number]> = {
+      PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], FIS: [2, 2],
+      EDFIS: [1, 1], EMA: [2, 2], ROB: [2, 2], PEX: [2, 2], OELP: [3, 2], OEMAT: [3, 2], PV: [1, 1],
+      APRBIO: [2, 2], APQUI: [2, 2], PROG: [2, 2], EMPREEND: [2, 2],
+    };
+    const entries = (m: Record<string, [number, number]>) =>
+      Object.entries(m).map(([subjectId, [aulasPorSemana, aulasSeguidas]]) => ({
+        subjectId, aulasPorSemana, aulasSeguidas,
+      }));
+    const fixed = [
+      ...(["SEGUNDA", "QUARTA", "QUINTA"] as const).map((d) => ({ subjectId: "TUT", diaSemana: d, periodo: 6 })),
+      { subjectId: "CLU", diaSemana: "TERCA" as const, periodo: 4 },
+      { subjectId: "CLU", diaSemana: "TERCA" as const, periodo: 5 },
+      { subjectId: "ELE", diaSemana: "SEXTA" as const, periodo: 8 },
+      { subjectId: "ELE", diaSemana: "SEXTA" as const, periodo: 9 },
+    ];
+    const classes = [
+      ...["1A", "1B", "1C"].map((id) => ({ id, serie: "1", curriculumEntries: entries(m12) })),
+      ...["2A", "2B", "2C"].map((id) => ({ id, serie: "2", curriculumEntries: entries(m12) })),
+      ...["3A", "3B", "3C"].map((id) => ({ id, serie: "3", curriculumEntries: entries(m3) })),
+    ];
+    const result = generateSchedule({
+      tipoPEI: "PEI_9H",
+      classes,
+      teachers: [],
+      rooms: [],
+      fixedSlots: fixed,
+      sincronizadas: ["OELP", "OEMAT"],
+      subjectPreferences: { MAT: "MANHA", FIS: "MANHA", QUI: "MANHA" },
+      seed: 11,
+      tentativas: 60,
+    });
+    expect(result.score).toBe(100);
+    expect(result.dessincronizadas).toBe(0);
+    expect(result.foraPreferencia).toBe(0);
+    for (const serie of ["1", "2", "3"]) {
+      const ids = classes.filter((c) => c.serie === serie).map((c) => c.id);
+      for (const oe of ["OELP", "OEMAT"]) {
+        const horarios = ids.map((id) =>
+          result.lessons
+            .filter((l) => l.classId === id && l.subjectId === oe)
+            .map((l) => `${l.diaSemana}-${l.periodo}`)
+            .sort()
+            .join(","),
+        );
+        expect(new Set(horarios).size).toBe(1); // mesmos horários nas 3 turmas
+      }
+    }
+  });
 });

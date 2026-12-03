@@ -31,6 +31,7 @@ export const scheduleService = {
           });
           return {
             id: c.id,
+            serie: c.serie,
             curriculumEntries:
               curriculum?.entries.map((e) => ({
                 subjectId: e.subjectId,
@@ -67,12 +68,18 @@ export const scheduleService = {
 
     const rooms = await prisma.room.findMany({ where: { schoolId } });
     const fixedSlots = await prisma.fixedSlot.findMany({ where: { schoolId } });
+    const subjects = await prisma.subject.findMany({
+      where: { schoolId },
+      select: { id: true, preferencia: true, sincronizarSerie: true },
+    });
 
     const result = generateSchedule({
       tipoPEI: school.tipoPEI,
       classes: classesComCurriculo,
       teachers: ativeTeachers,
       rooms: rooms.map((r) => ({ id: r.id })),
+      subjectPreferences: Object.fromEntries(subjects.map((s) => [s.id, s.preferencia])),
+      sincronizadas: subjects.filter((s) => s.sincronizarSerie).map((s) => s.id),
       fixedSlots: fixedSlots.map((f) => ({
         subjectId: f.subjectId,
         diaSemana: f.diaSemana,

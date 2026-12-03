@@ -4,6 +4,8 @@ export type SubjectInput = {
   nome: string;
   sigla: string;
   cor: string;
+  preferencia?: "QUALQUER" | "MANHA" | "TARDE";
+  sincronizarSerie?: boolean;
   ativo: boolean;
   schoolId: string;
 };

@@ -43,7 +43,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="w-64 shrink-0 bg-sidebar text-sidebar-foreground flex flex-col justify-between shadow-xl">
+      <aside className="no-print w-64 shrink-0 bg-sidebar text-sidebar-foreground flex flex-col justify-between shadow-xl">
         <div>
           <div className="p-6 border-b border-sidebar-border">
             <div className="flex items-center gap-3">

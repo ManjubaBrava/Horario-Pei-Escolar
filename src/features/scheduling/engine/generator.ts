@@ -1,8 +1,10 @@
 import { DIAS_SEMANA, getPeriodos, PAUSAS_SEM_DOBRADINHA } from "@/core/scheduling/constants";
-import type { DiaSemana, TipoPEI } from "@/generated/prisma/enums";
+import type { DiaSemana, PreferenciaHorario, TipoPEI } from "@/generated/prisma/enums";
 
 export type GeneratorClass = {
   id: string;
+  /** Usado para sincronizar disciplinas entre turmas da mesma série */
+  serie?: string;
   curriculumEntries: {
     subjectId: string;
     aulasPorSemana: number;
@@ -50,9 +52,14 @@ export type GenerationResult = {
   unplaced: UnplacedBlock[];
   /** Dobradinhas que não couberam juntas e viraram aulas avulsas */
   quebras: number;
+  /** Aulas que ficaram fora do turno preferido da disciplina */
+  foraPreferencia: number;
+  /** Aulas de disciplinas sincronizadas que não couberam junto com a série */
+  dessincronizadas: number;
 };
 
-type Block = { classId: string; subjectId: string; size: number };
+/** Bloco de aulas; com várias turmas, elas ficam no mesmo horário (disciplina sincronizada) */
+type Block = { classIds: string[]; subjectId: string; size: number };
 
 function shuffle<T>(arr: T[], rand: () => number): T[] {
   const copy = [...arr];
@@ -91,9 +98,25 @@ export function splitIntoBlocks(aulasPorSemana: number, aulasSeguidas = 1): numb
 function attempt(
   input: GenerateInput,
   rand: () => number,
-): { lessons: GeneratedLesson[]; placed: number; unplaced: UnplacedBlock[]; quebras: number } {
+): {
+  lessons: GeneratedLesson[];
+  placed: number;
+  unplaced: UnplacedBlock[];
+  quebras: number;
+  foraPreferencia: number;
+  dessincronizadas: number;
+} {
   const periodos = getPeriodos(input.tipoPEI);
   const pausas = new Set(PAUSAS_SEM_DOBRADINHA[input.tipoPEI]);
+  const ultimaAulaManha = PAUSAS_SEM_DOBRADINHA[input.tipoPEI][0] ?? periodos.length;
+  const prefDe = (subjectId: string): PreferenciaHorario =>
+    input.subjectPreferences?.[subjectId] ?? "QUALQUER";
+  const noTurno = (subjectId: string, ps: number[]) => {
+    const pref = prefDe(subjectId);
+    if (pref === "MANHA") return ps.every((p) => p <= ultimaAulaManha);
+    if (pref === "TARDE") return ps.every((p) => p > ultimaAulaManha);
+    return true;
+  };
   const key = (dia: DiaSemana, p: number) => `${dia}-${p}`;
 
   const lessons: GeneratedLesson[] = [];
@@ -133,15 +156,28 @@ function attempt(
     }
   }
 
-  // 2) Blocos da matriz
+  // 2) Blocos da matriz. Disciplinas sincronizadas viram um bloco por série
+  //    (todas as turmas juntas); as demais, um bloco por turma.
+  const sync = new Set(input.sincronizadas ?? []);
   const blocks: Block[] = [];
+  const grupos = new Map<string, { classIds: string[]; subjectId: string; sizes: number[] }>();
   for (const c of input.classes) {
     for (const e of c.curriculumEntries) {
-      for (const size of splitIntoBlocks(e.aulasPorSemana, e.aulasSeguidas)) {
-        blocks.push({ classId: c.id, subjectId: e.subjectId, size });
+      const sizes = splitIntoBlocks(e.aulasPorSemana, e.aulasSeguidas);
+      if (sync.has(e.subjectId)) {
+        const g = `${c.serie ?? c.id}|${e.subjectId}|${sizes.join(",")}`;
+        const grupo = grupos.get(g) ?? { classIds: [], subjectId: e.subjectId, sizes };
+        grupo.classIds.push(c.id);
+        grupos.set(g, grupo);
+      } else {
+        for (const size of sizes) blocks.push({ classIds: [c.id], subjectId: e.subjectId, size });
       }
     }
   }
+  for (const g of grupos.values()) {
+    for (const size of g.sizes) blocks.push({ classIds: g.classIds, subjectId: g.subjectId, size });
+  }
+
   const capable = (t: GeneratorTeacher, subjectId: string) =>
     t.subjectIds.length === 0 || t.subjectIds.includes(subjectId);
   const needsTeacher = new Map<string, boolean>();
@@ -151,8 +187,12 @@ function attempt(
     }
   }
 
-  // Dobradinhas primeiro; entre iguais, ordem aleatória
-  const ordered = shuffle(blocks, rand).sort((a, b) => b.size - a.size);
+  // Ordem: blocos sincronizados (mais difíceis) → turno preferido → dobradinhas → aleatório
+  const temPref = (b: Block) => (prefDe(b.subjectId) === "QUALQUER" ? 0 : 1);
+  const ordered = shuffle(blocks, rand).sort(
+    (a, b) =>
+      b.classIds.length - a.classIds.length || temPref(b) - temPref(a) || b.size - a.size,
+  );
 
   const startsFor = (size: number) =>
     periodos.filter((p) => {
@@ -163,7 +203,8 @@ function attempt(
       return true;
     });
 
-  const teacherFree = (tid: string, dia: DiaSemana, ps: number[]) => {
+  const teacherFree = (tid: string, dia: DiaSemana, ps: number[], usados: Set<string>) => {
+    if (usados.has(tid)) return false;
     const busy = teacherBusy.get(tid)!;
     const av = availability.get(tid);
     return ps.every((p) => !busy.has(key(dia, p)) && (av === null || av!.has(key(dia, p))));
@@ -171,80 +212,106 @@ function attempt(
 
   let placed = 0;
   let quebras = 0; // dobradinhas que precisaram virar aulas avulsas
+  let foraPreferencia = 0;
+  let dessincronizadas = 0;
   const unplaced: UnplacedBlock[] = [];
 
   const tryPlace = (b: Block, allowSameDay: boolean): boolean => {
-    const ck = `${b.classId}|${b.subjectId}`;
-    const days = subjectDays.get(ck) ?? new Set<DiaSemana>();
-    const busy = classBusy.get(b.classId)!;
     const options: { dia: DiaSemana; ps: number[] }[] = [];
     for (const dia of DIAS_SEMANA) {
-      if (!allowSameDay && days.has(dia)) continue;
+      if (
+        !allowSameDay &&
+        b.classIds.some((cid) => subjectDays.get(`${cid}|${b.subjectId}`)?.has(dia))
+      ) {
+        continue;
+      }
       for (const s of startsFor(b.size)) {
         const ps = Array.from({ length: b.size }, (_, i) => s + i);
-        if (ps.some((p) => busy.has(key(dia, p)))) continue;
+        if (b.classIds.some((cid) => ps.some((p) => classBusy.get(cid)!.has(key(dia, p))))) continue;
         options.push({ dia, ps });
       }
     }
 
-    for (const opt of shuffle(options, rand)) {
-      let teacherId: string | null = null;
-      if (needsTeacher.get(b.subjectId)) {
-        const fixed = assigned.get(ck);
-        const candidates = fixed
-          ? input.teachers.filter((t) => t.id === fixed)
-          : input.teachers.filter((t) => capable(t, b.subjectId));
-        const ok = candidates
-          .filter((t) => (teacherLoad.get(t.id) ?? 0) + b.size <= t.cargaHorariaMaxima)
-          .filter((t) => teacherFree(t.id, opt.dia, opt.ps))
-          .sort((x, y) => (teacherLoad.get(x.id) ?? 0) - (teacherLoad.get(y.id) ?? 0));
-        if (ok.length === 0) continue;
-        teacherId = ok[0].id;
+    // Horários no turno preferido vêm antes dos demais
+    const noPref = shuffle(options.filter((o) => noTurno(b.subjectId, o.ps)), rand);
+    const resto = shuffle(options.filter((o) => !noTurno(b.subjectId, o.ps)), rand);
+    opcoes: for (const opt of [...noPref, ...resto]) {
+      // Um professor por turma (diferentes entre si quando sincronizadas)
+      const teacherIds: (string | null)[] = [];
+      const usados = new Set<string>();
+      for (const cid of b.classIds) {
+        let teacherId: string | null = null;
+        if (needsTeacher.get(b.subjectId)) {
+          const fixed = assigned.get(`${cid}|${b.subjectId}`);
+          const candidates = fixed
+            ? input.teachers.filter((t) => t.id === fixed)
+            : input.teachers.filter((t) => capable(t, b.subjectId));
+          const ok = candidates
+            .filter((t) => (teacherLoad.get(t.id) ?? 0) + b.size <= t.cargaHorariaMaxima)
+            .filter((t) => teacherFree(t.id, opt.dia, opt.ps, usados))
+            .sort((x, y) => (teacherLoad.get(x.id) ?? 0) - (teacherLoad.get(y.id) ?? 0));
+          if (ok.length === 0) continue opcoes;
+          teacherId = ok[0].id;
+          usados.add(teacherId);
+        }
+        teacherIds.push(teacherId);
       }
 
-      for (const p of opt.ps) {
-        const k = key(opt.dia, p);
-        const room = input.rooms.find((r) => !roomBusy.get(r.id)!.has(k));
-        if (room) roomBusy.get(room.id)!.add(k);
-        busy.add(k);
-        if (teacherId) teacherBusy.get(teacherId)!.add(k);
-        lessons.push({
-          classId: b.classId,
-          subjectId: b.subjectId,
-          teacherId,
-          roomId: room?.id ?? null,
-          diaSemana: opt.dia,
-          periodo: p,
-        });
-      }
-      if (teacherId) {
-        teacherLoad.set(teacherId, (teacherLoad.get(teacherId) ?? 0) + b.size);
-        assigned.set(ck, teacherId);
-      }
-      days.add(opt.dia);
-      subjectDays.set(ck, days);
+      b.classIds.forEach((cid, i) => {
+        const teacherId = teacherIds[i];
+        const ck = `${cid}|${b.subjectId}`;
+        for (const p of opt.ps) {
+          const k = key(opt.dia, p);
+          const room = input.rooms.find((r) => !roomBusy.get(r.id)!.has(k));
+          if (room) roomBusy.get(room.id)!.add(k);
+          classBusy.get(cid)!.add(k);
+          if (teacherId) teacherBusy.get(teacherId)!.add(k);
+          lessons.push({
+            classId: cid,
+            subjectId: b.subjectId,
+            teacherId,
+            roomId: room?.id ?? null,
+            diaSemana: opt.dia,
+            periodo: p,
+          });
+        }
+        if (teacherId) {
+          teacherLoad.set(teacherId, (teacherLoad.get(teacherId) ?? 0) + b.size);
+          assigned.set(ck, teacherId);
+        }
+        const days = subjectDays.get(ck) ?? new Set<DiaSemana>();
+        days.add(opt.dia);
+        subjectDays.set(ck, days);
+      });
+      if (!noTurno(b.subjectId, opt.ps)) foraPreferencia += b.size * b.classIds.length;
       return true;
     }
     return false;
   };
 
-  for (const b of ordered) {
+  /** Tenta o bloco inteiro; senão em aulas avulsas; se for sincronizado, por último turma a turma */
+  const place = (b: Block): void => {
+    const n = b.classIds.length;
     if (tryPlace(b, false) || tryPlace(b, true)) {
-      placed += b.size;
-    } else if (b.size > 1) {
-      // Não coube a dobradinha: tenta como aulas avulsas
-      quebras++;
-      for (let i = 0; i < b.size; i++) {
-        const single = { ...b, size: 1 };
-        if (tryPlace(single, false) || tryPlace(single, true)) placed++;
-        else unplaced.push({ classId: b.classId, subjectId: b.subjectId, aulas: 1 });
-      }
-    } else {
-      unplaced.push({ classId: b.classId, subjectId: b.subjectId, aulas: 1 });
+      placed += b.size * n;
+      return;
     }
-  }
+    if (b.size > 1) {
+      quebras += n;
+      for (let i = 0; i < b.size; i++) place({ ...b, size: 1 });
+      return;
+    }
+    if (n > 1) {
+      dessincronizadas += n;
+      for (const cid of b.classIds) place({ ...b, classIds: [cid] });
+      return;
+    }
+    unplaced.push({ classId: b.classIds[0], subjectId: b.subjectId, aulas: 1 });
+  };
 
-  return { lessons, placed, unplaced, quebras };
+  for (const b of ordered) place(b);
+
+  return { lessons, placed, unplaced, quebras, foraPreferencia, dessincronizadas };
 }
 
 export type GenerateInput = {
@@ -253,6 +320,10 @@ export type GenerateInput = {
   teachers: GeneratorTeacher[];
   rooms: GeneratorRoom[];
   fixedSlots?: GeneratorFixedSlot[];
+  /** Disciplinas que ficam no mesmo horário em todas as turmas da mesma série */
+  sincronizadas?: string[];
+  /** Turno preferido por disciplina (id → MANHA/TARDE/QUALQUER) */
+  subjectPreferences?: Record<string, PreferenciaHorario>;
   /** Número de tentativas; fica com a melhor. Padrão: 300 */
   tentativas?: number;
   seed?: number;
@@ -270,13 +341,21 @@ export function generateSchedule(input: GenerateInput): GenerationResult {
   let bestQuality = -Infinity;
   for (let i = 0; i < tentativas; i++) {
     const r = attempt(input, rand);
-    // Prioriza alocar tudo; depois, preservar dobradinhas (menos quebras)
-    const quality = r.placed * 1000 - r.quebras;
+    // Prioriza: alocar tudo > sincronizar a série > turno preferido > dobradinhas
+    const quality =
+      r.placed * 1_000_000 - r.dessincronizadas * 10_000 - r.foraPreferencia * 100 - r.quebras;
     if (quality > bestQuality) {
       best = r;
       bestQuality = quality;
     }
-    if (r.placed === totalSlots && r.quebras === 0) break;
+    if (
+      r.placed === totalSlots &&
+      r.quebras === 0 &&
+      r.foraPreferencia === 0 &&
+      r.dessincronizadas === 0
+    ) {
+      break;
+    }
   }
 
   const placedSlots = best?.placed ?? 0;
@@ -288,5 +367,7 @@ export function generateSchedule(input: GenerateInput): GenerationResult {
     placedSlots,
     unplaced: best?.unplaced ?? [],
     quebras: best?.quebras ?? 0,
+    foraPreferencia: best?.foraPreferencia ?? 0,
+    dessincronizadas: best?.dessincronizadas ?? 0,
   };
 }

@@ -45,11 +45,15 @@ export function TeacherScheduleGrid({
                     (l) => l.diaSemana === dia && l.periodo === periodo,
                   );
                   return (
-                    <td key={dia} className="border p-2 text-center">
+                    <td
+                      key={dia}
+                      className="border p-2 text-center"
+                      style={lesson ? { backgroundColor: lesson.subject.cor, color: "white" } : undefined}
+                    >
                       {lesson ? (
                         <div>
-                          <div className="font-medium">{lesson.subject.sigla}</div>
-                          <div className="text-xs text-muted-foreground">{lesson.class.nome}</div>
+                          <div className="font-semibold">{lesson.class.nome}</div>
+                          <div className="text-xs opacity-90">{lesson.subject.sigla}</div>
                         </div>
                       ) : (
                         <span className="text-muted-foreground">—</span>

@@ -62,6 +62,40 @@ export function SubjectForm({
         )}
       </div>
 
+      <div className="space-y-2">
+        <Label htmlFor="preferencia">Horário preferido</Label>
+        <select
+          id="preferencia"
+          name="preferencia"
+          defaultValue={subject?.preferencia ?? "QUALQUER"}
+          className="block h-9 w-full max-w-xs rounded-md border bg-transparent px-2 text-sm"
+        >
+          <option value="QUALQUER">Qualquer horário</option>
+          <option value="MANHA">Manhã (1ª a 5ª aula)</option>
+          <option value="TARDE">Tarde (6ª aula em diante)</option>
+        </select>
+        <p className="text-xs text-muted-foreground">
+          O gerador tenta colocar a disciplina nesse turno; se não couber, usa o outro.
+        </p>
+      </div>
+
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <input
+            id="sincronizarSerie"
+            name="sincronizarSerie"
+            type="checkbox"
+            defaultChecked={subject?.sincronizarSerie ?? false}
+            className="h-4 w-4 accent-primary"
+          />
+          <Label htmlFor="sincronizarSerie">Mesmo horário em todas as turmas da série</Label>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Use para aulas com reagrupamento de alunos, como a Orientação de Estudo: a 1ª A, B e C
+          (por exemplo) têm essa aula ao mesmo tempo.
+        </p>
+      </div>
+
       <div className="flex items-center gap-2">
         <Switch id="ativo" name="ativo" defaultChecked={subject?.ativo ?? true} />
         <Label htmlFor="ativo">Disciplina ativa</Label>

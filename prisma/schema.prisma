@@ -42,6 +42,13 @@ enum TipoSala {
   BIBLIOTECA
 }
 
+/// Parte do dia em que a disciplina deve ficar, se possível
+enum PreferenciaHorario {
+  QUALQUER
+  MANHA
+  TARDE
+}
+
 enum DiaSemana {
   SEGUNDA
   TERCA
@@ -161,6 +168,9 @@ model Subject {
   nome      String
   sigla     String
   cor       String   @default("#3b82f6")
+  preferencia PreferenciaHorario @default(QUALQUER)
+  /// Todas as turmas da mesma série têm esta disciplina no mesmo horário (ex.: OE)
+  sincronizarSerie Boolean @default(false)
   ativo     Boolean  @default(true)
   schoolId  String
   createdAt DateTime @default(now())

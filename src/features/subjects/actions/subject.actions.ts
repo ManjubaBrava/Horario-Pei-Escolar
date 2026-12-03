@@ -17,6 +17,8 @@ function parseFormData(formData: FormData) {
     nome: formData.get("nome"),
     sigla: formData.get("sigla"),
     cor: formData.get("cor"),
+    preferencia: formData.get("preferencia") ?? undefined,
+    sincronizarSerie: formData.get("sincronizarSerie") === "on",
     ativo: formData.get("ativo") === "on",
   });
 }

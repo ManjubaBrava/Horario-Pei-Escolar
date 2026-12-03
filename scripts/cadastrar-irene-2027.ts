@@ -50,19 +50,26 @@ const DISCIPLINAS: Record<string, [string, string]> = {
   APSO: ["Aprofundamento em Sociologia", "#a16207"],
   APRBIO: ["Aprofundamento em Biologia", "#9333ea"],
   APQUI: ["Aprofundamento em Química", "#57534e"],
-  OE: ["Orientação de Estudo", "#dc2626"],
+  OELP: ["Orientação de Estudo – Língua Portuguesa", "#dc2626"],
+  OEMAT: ["Orientação de Estudo – Matemática", "#b91c1c"],
   PV: ["Projeto de Vida", "#94a3b8"],
   TUT: ["Tutoria", "#475569"],
   CLU: ["Clubes", "#f59e0b"],
   ELE: ["Eletiva", "#7e22ce"],
 };
 
+// Disciplinas que devem ficar de manhã (1ª a 5ª aula) sempre que possível
+const MANHA = new Set(["MAT", "FIS", "QUI"]);
+
+// Disciplinas com reagrupamento: mesmo horário em todas as turmas da série (como no mural 2026)
+const SERIE_JUNTA = new Set(["OELP", "OEMAT"]);
+
 // Matriz: sigla → [aulas por semana, aulas seguidas (2 = dobradinha)]
 type Matriz = Record<string, [number, number]>;
 const BASE: Matriz = {
   PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], GEO: [2, 2],
   BIO: [2, 2], QUI: [2, 2], FIS: [2, 2], EDFIN: [2, 2], ROB: [2, 2], EMA: [2, 2],
-  PEX: [1, 1], OE: [2, 1], PV: [1, 1],
+  PEX: [1, 1], OELP: [1, 1], OEMAT: [1, 1], PV: [1, 1],
 };
 const MATRIZES: { nome: string; serie: string; m: Matriz }[] = [
   { nome: "1ª Série", serie: "1ª Série", m: { ...BASE, FILO: [2, 2], ARTE: [2, 2], EDFIS: [2, 2] } },
@@ -81,7 +88,7 @@ const MATRIZES: { nome: string; serie: string; m: Matriz }[] = [
     serie: "3ª Série",
     m: {
       PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], FIS: [2, 2],
-      FILO: [2, 2], EDFIS: [1, 1], EMA: [2, 2], ROB: [2, 2], PEX: [2, 2], OE: [6, 2], PV: [1, 1],
+      FILO: [2, 2], EDFIS: [1, 1], EMA: [2, 2], ROB: [2, 2], PEX: [2, 2], OELP: [3, 2], OEMAT: [3, 2], PV: [1, 1],
       APGEO: [2, 2], APSO: [2, 2], ATUAL: [2, 2],
     },
   },
@@ -90,7 +97,7 @@ const MATRIZES: { nome: string; serie: string; m: Matriz }[] = [
     serie: "3ª Série",
     m: {
       PORT: [4, 2], MAT: [4, 2], RED: [2, 2], ING: [2, 2], HIST: [2, 2], FIS: [2, 2],
-      EDFIS: [1, 1], EMA: [2, 2], ROB: [2, 2], PEX: [2, 2], OE: [6, 2], PV: [1, 1],
+      EDFIS: [1, 1], EMA: [2, 2], ROB: [2, 2], PEX: [2, 2], OELP: [3, 2], OEMAT: [3, 2], PV: [1, 1],
       APRBIO: [2, 2], APQUI: [2, 2], PROG: [2, 2], EMPREEND: [2, 2],
     },
   },
@@ -124,13 +131,21 @@ async function main() {
 
   const subjectId = new Map<string, string>();
   for (const [sigla, [nome, cor]] of Object.entries(DISCIPLINAS)) {
+    const preferencia = MANHA.has(sigla) ? ("MANHA" as const) : ("QUALQUER" as const);
+    const sincronizarSerie = SERIE_JUNTA.has(sigla);
     const s = await prisma.subject.upsert({
       where: { schoolId_sigla: { schoolId: school.id, sigla } },
-      update: { nome, cor },
-      create: { schoolId: school.id, sigla, nome, cor },
+      update: { nome, cor, preferencia, sincronizarSerie },
+      create: { schoolId: school.id, sigla, nome, cor, preferencia, sincronizarSerie },
     });
     subjectId.set(sigla, s.id);
   }
+
+  // A antiga disciplina única "OE" foi dividida em OELP e OEMAT
+  await prisma.subject.updateMany({
+    where: { schoolId: school.id, sigla: "OE" },
+    data: { ativo: false },
+  });
 
   const matrizId = new Map<string, string>();
   for (const { nome, serie, m } of MATRIZES) {

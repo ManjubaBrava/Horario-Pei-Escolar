@@ -37,6 +37,8 @@ export function SubjectTable({
           <TableHead>Cor</TableHead>
           <TableHead>Nome</TableHead>
           <TableHead>Sigla</TableHead>
+          <TableHead>Horário preferido</TableHead>
+          <TableHead>Série junta</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">Ações</TableHead>
         </TableRow>
@@ -44,7 +46,7 @@ export function SubjectTable({
       <TableBody>
         {subjects.length === 0 && (
           <TableRow>
-            <TableCell colSpan={5} className="text-center text-muted-foreground">
+            <TableCell colSpan={7} className="text-center text-muted-foreground">
               Nenhuma disciplina cadastrada
             </TableCell>
           </TableRow>
@@ -59,6 +61,14 @@ export function SubjectTable({
             </TableCell>
             <TableCell className="font-medium">{subject.nome}</TableCell>
             <TableCell>{subject.sigla}</TableCell>
+            <TableCell>
+              {subject.preferencia === "MANHA"
+                ? "Manhã"
+                : subject.preferencia === "TARDE"
+                  ? "Tarde"
+                  : "—"}
+            </TableCell>
+            <TableCell>{subject.sincronizarSerie ? "Sim" : "—"}</TableCell>
             <TableCell>{subject.ativo ? "Ativa" : "Inativa"}</TableCell>
             <TableCell className="text-right space-x-2">
               <Button

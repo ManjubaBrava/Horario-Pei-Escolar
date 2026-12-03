@@ -134,4 +134,16 @@
   .no-print {
     display: none !important;
   }
+  /* Mantém as cores das disciplinas na impressão */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Um professor por página */
+  .quebra-pagina {
+    break-after: page;
+  }
+  .quebra-pagina:last-child {
+    break-after: auto;
+  }
 }

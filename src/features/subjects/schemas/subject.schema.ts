@@ -10,6 +10,8 @@ export const subjectSchema = z.object({
   cor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, "Cor deve estar no formato hexadecimal (#RRGGBB)"),
+  preferencia: z.enum(["QUALQUER", "MANHA", "TARDE"]).default("QUALQUER"),
+  sincronizarSerie: z.boolean().default(false),
   ativo: z.boolean(),
 });
 
